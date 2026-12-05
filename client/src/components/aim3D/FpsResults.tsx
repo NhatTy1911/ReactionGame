@@ -1,3 +1,5 @@
+import type { ShotSummary } from "../../types/fpsGame";
+
 interface FpsResultsProps {
     score: number;
     best: number;
@@ -5,8 +7,15 @@ interface FpsResultsProps {
     hits: number;
     misses: number;
     accuracy: number;
+    summary: ShotSummary | null;
+    /** Hiện AVG FLICK (tắt ở chế độ bóng tự di chuyển). */
+    showFlick?: boolean;
     onRestart: () => void;
     onExit: () => void;
+}
+
+function formatMs(value: number | null): string {
+    return value === null ? "–" : `${Math.round(value)} ms`;
 }
 
 /** Màn kết quả cuối lượt. data-no-lock: click vào đây không được khoá chuột lại. */
@@ -17,6 +26,8 @@ export default function FpsResults({
     hits,
     misses,
     accuracy,
+    summary,
+    showFlick = true,
     onRestart,
     onExit,
 }: FpsResultsProps) {
@@ -48,6 +59,29 @@ export default function FpsResults({
                         <dd>{accuracy.toFixed(1)}%</dd>
                     </div>
                 </dl>
+
+                {summary && summary.hits > 0 && (
+                    <dl className="fps-results-stats is-secondary">
+                        <div>
+                            <dt>AVG REACTION</dt>
+                            <dd>{formatMs(summary.avgReactionMs)}</dd>
+                        </div>
+                        <div>
+                            <dt>BEST</dt>
+                            <dd>{formatMs(summary.bestReactionMs)}</dd>
+                        </div>
+                        {showFlick && (
+                            <div>
+                                <dt>AVG FLICK</dt>
+                                <dd>{summary.avgFlickDeg === null ? "–" : `${Math.round(summary.avgFlickDeg)}°`}</dd>
+                            </div>
+                        )}
+                        <div>
+                            <dt>MISS OFF BY</dt>
+                            <dd>{summary.avgMissOffsetDeg === null ? "–" : `${summary.avgMissOffsetDeg.toFixed(1)}°`}</dd>
+                        </div>
+                    </dl>
+                )}
 
                 <div className="fps-results-actions">
                     <button type="button" className="fps-results-primary" onClick={onRestart} autoFocus>

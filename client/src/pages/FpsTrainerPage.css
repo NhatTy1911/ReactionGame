@@ -664,3 +664,285 @@ body:has(.fps-screen) {
         animation: none;
     }
 }
+
+/* ===== Crosshair (thay cho khối .fps-crosshair cũ, có thể xoá khối cũ) ===== */
+.fps-xhair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.fps-xhair-arm {
+    position: absolute;
+    background: var(--ch-color);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+.fps-xhair-arm.is-top,
+.fps-xhair-arm.is-bottom {
+    left: calc(var(--ch-thickness) / -2);
+    width: var(--ch-thickness);
+    height: var(--ch-size);
+}
+
+.fps-xhair-arm.is-top {
+    bottom: var(--ch-gap);
+}
+
+.fps-xhair-arm.is-bottom {
+    top: var(--ch-gap);
+}
+
+.fps-xhair-arm.is-left,
+.fps-xhair-arm.is-right {
+    top: calc(var(--ch-thickness) / -2);
+    height: var(--ch-thickness);
+    width: var(--ch-size);
+}
+
+.fps-xhair-arm.is-left {
+    right: var(--ch-gap);
+}
+
+.fps-xhair-arm.is-right {
+    left: var(--ch-gap);
+}
+
+.fps-xhair-dot {
+    position: absolute;
+    width: var(--ch-dot);
+    height: var(--ch-dot);
+    left: calc(var(--ch-dot) / -2);
+    top: calc(var(--ch-dot) / -2);
+    border-radius: 50%;
+    background: var(--ch-color);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+/* ===== Settings ===== */
+.fps-arena .fps-settings-button {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 6;
+    pointer-events: auto;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 18, 28, 0.75);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.fps-arena .fps-settings-button:hover {
+    background: rgba(40, 46, 66, 0.9);
+}
+
+.fps-settings-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(5, 7, 14, 0.72);
+    pointer-events: auto;
+}
+
+.fps-settings-card {
+    width: min(440px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 20px 22px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #11141f;
+    color: #e8eaf2;
+    cursor: default;
+}
+
+.fps-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.fps-settings-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.fps-settings-close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.fps-settings-card section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fps-settings-card h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+.fps-setting-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.fps-setting-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fps-setting-control input[type="range"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.fps-setting-control input[type="number"] {
+    width: 100px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #0b0d15;
+    color: inherit;
+}
+
+.fps-setting-value {
+    min-width: 44px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.fps-setting-unit {
+    opacity: 0.65;
+    font-size: 13px;
+}
+
+.fps-setting-hint {
+    margin: -2px 0 0;
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+.fps-crosshair-preview {
+    position: relative;
+    height: 90px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2a3350, #1a2036);
+    overflow: hidden;
+}
+
+.fps-segmented {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.fps-segmented button,
+.fps-settings-footer button {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.fps-segmented button.is-active {
+    background: #3b5bdb;
+    border-color: #3b5bdb;
+}
+
+.fps-swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.fps-swatches button {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.fps-swatches button.is-active {
+    border-color: #fff;
+}
+
+.fps-swatches input[type="color"] {
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.fps-settings-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.fps-settings-footer .fps-settings-done {
+    background: #3b5bdb;
+    border-color: #3b5bdb;
+}
+
+
+/* Hàng chỉ số thứ hai trên màn kết quả (thời gian phản ứng) */
+.fps-results-stats.is-secondary {
+    margin-top: -6px;
+    padding-top: 14px;
+    border-top: 1px solid rgb(148 163 184 / 20%);
+}
+
+/* Chọn chế độ ở màn chờ */
+.fps-arena .fps-mode-picker {
+    position: absolute;
+    left: 50%;
+    bottom: 170px;
+    z-index: 6;
+    transform: translateX(-50%);
+    pointer-events: auto;
+}
+
+.fps-mode-picker .fps-segmented button {
+    padding: 8px 18px;
+    border: 1px solid rgb(148 163 184 / 40%);
+    border-radius: 8px;
+    background: rgb(15 18 28 / 75%);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.fps-mode-picker .fps-segmented button.is-active {
+    border-color: #caff45;
+    background: #caff45;
+    color: #11151d;
+}

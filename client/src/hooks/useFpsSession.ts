@@ -10,6 +10,8 @@ interface UseFpsSessionOptions {
     roundSeconds?: number;
     /** Gọi mỗi lần bắt đầu một lượt mới (dùng để reset điểm). */
     onCountdownStart?: () => void;
+    /** Gọi khi đếm ngược xong và lượt chơi thật sự bắt đầu (mốc 0 ms của nhật ký bắn). */
+    onPlayStart?: () => void;
     /** Gọi một lần khi hết giờ (dùng để lưu điểm cao). */
     onFinish?: () => void;
 }
@@ -39,6 +41,7 @@ export function useFpsSession({
     countdownFrom = COUNTDOWN_SECONDS,
     roundSeconds = ROUND_SECONDS,
     onCountdownStart,
+    onPlayStart,
     onFinish,
 }: UseFpsSessionOptions = {}) {
     const [phase, setPhase] = useState<FpsPhase>("idle");
@@ -46,13 +49,15 @@ export function useFpsSession({
     const [timeLeft, setTimeLeft] = useState(roundSeconds);
     const phaseRef = useRef<FpsPhase>("idle");
     const startCallback = useRef(onCountdownStart);
+    const playCallback = useRef(onPlayStart);
     const finishCallback = useRef(onFinish);
     const controls = useRef({ restart: () => {}, exit: () => {} });
 
     useEffect(() => {
         startCallback.current = onCountdownStart;
+        playCallback.current = onPlayStart;
         finishCallback.current = onFinish;
-    }, [onCountdownStart, onFinish]);
+    }, [onCountdownStart, onPlayStart, onFinish]);
 
     useEffect(() => {
         const arena = document.getElementById(arenaId);
@@ -128,6 +133,7 @@ export function useFpsSession({
 
         const startPlaying = () => {
             changePhase("playing");
+            playCallback.current?.();
             setTimeLeft(roundSeconds);
 
             const endAt = performance.now() + roundSeconds * 1000;
@@ -188,7 +194,9 @@ export function useFpsSession({
             exit: leave,
         };
 
-        const handleClick = () => {
+        const handleClick = (event: MouseEvent) => {
+            // Bảng Settings, nút... nằm trong arena nhưng bấm vào đó không được bắt đầu game
+            if (event.target instanceof Element && event.target.closest("[data-no-lock]")) return;
             if (phaseRef.current !== "idle" || document.fullscreenElement) return;
             if (typeof arena.requestFullscreen !== "function") return;
 
