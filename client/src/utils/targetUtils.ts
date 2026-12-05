@@ -7,17 +7,31 @@ export const PLAYER_EYE: TargetPosition = [0, 1.7, 8];
 export const TARGET_DISTANCE = 14;
 
 /** Vùng sinh bóng tính theo góc nhìn từ camera (độ), không phải toạ độ thế giới. */
-const YAW_LIMIT_DEG = 30;
-const PITCH_MIN_DEG = -2; // thấp hơn nữa bóng sẽ chạm sàn
-const PITCH_MAX_DEG = 16;
+export interface TargetZone {
+    /** Bóng nằm trong ±yawLimit độ so với hướng nhìn thẳng. */
+    yawLimit: number;
+    pitchMin: number;
+    pitchMax: number;
+    /** Bóng mới phải lệch ít nhất góc này so với bóng vừa bắn, để mỗi lần đều phải di chuột. */
+    minSeparation: number;
+}
 
-/** Bóng mới phải lệch ít nhất góc này so với bóng vừa bắn, để mỗi lần đều phải di chuột. */
-export const MIN_SEPARATION_DEG = 15;
+/** Vùng của Click Target: nằm gần tâm. pitchMin = -2 vì thấp hơn nữa bóng sẽ chạm sàn. */
+export const DEFAULT_TARGET_ZONE: TargetZone = {
+    yawLimit: 30,
+    pitchMin: -2,
+    pitchMax: 16,
+    minSeparation: 15,
+};
+
+/** Giữ lại cho code cũ/test cũ. */
+export const MIN_SEPARATION_DEG = DEFAULT_TARGET_ZONE.minSeparation;
 
 const MAX_TRIES = 24;
 const DEG = Math.PI / 180;
 
-function toPosition(yawDeg: number, pitchDeg: number): TargetPosition {
+/** Vị trí bóng ở góc (yaw, pitch) độ so với hướng nhìn thẳng, cách mắt TARGET_DISTANCE. yaw > 0 là bên phải. */
+export function targetPositionFromAngles(yawDeg: number, pitchDeg: number): TargetPosition {
     const yaw = yawDeg * DEG;
     const pitch = pitchDeg * DEG;
     const horizontal = Math.cos(pitch) * TARGET_DISTANCE;
@@ -49,26 +63,27 @@ export function angleBetweenTargets(a: TargetPosition, b: TargetPosition): numbe
 /**
  * Chọn vị trí bóng tiếp theo.
  * - Nằm trên mặt cầu quanh mắt (cùng khoảng cách) trong vùng nhìn phía trước.
- * - Nếu có `previous`: lệch ít nhất MIN_SEPARATION_DEG so với bóng đó.
+ * - Nếu có `previous`: lệch ít nhất zone.minSeparation so với bóng đó.
  *   Thử ngẫu nhiên nhiều lần; nếu vẫn không được thì lấy phương án xa nhất đã thử.
  */
 export function getRandomTargetPosition(
     previous?: TargetPosition,
     random: () => number = Math.random,
+    zone: TargetZone = DEFAULT_TARGET_ZONE,
 ): TargetPosition {
     let best: TargetPosition | null = null;
     let bestAngle = -1;
 
     for (let i = 0; i < MAX_TRIES; i += 1) {
-        const yaw = (random() * 2 - 1) * YAW_LIMIT_DEG;
-        const pitch = PITCH_MIN_DEG + random() * (PITCH_MAX_DEG - PITCH_MIN_DEG);
-        const candidate = toPosition(yaw, pitch);
+        const yaw = (random() * 2 - 1) * zone.yawLimit;
+        const pitch = zone.pitchMin + random() * (zone.pitchMax - zone.pitchMin);
+        const candidate = targetPositionFromAngles(yaw, pitch);
 
         if (!previous) return candidate;
 
         const angle = angleBetweenTargets(previous, candidate);
 
-        if (angle >= MIN_SEPARATION_DEG) return candidate;
+        if (angle >= zone.minSeparation) return candidate;
 
         if (angle > bestAngle) {
             best = candidate;
@@ -76,5 +91,5 @@ export function getRandomTargetPosition(
         }
     }
 
-    return best ?? toPosition(0, (PITCH_MIN_DEG + PITCH_MAX_DEG) / 2);
+    return best ?? targetPositionFromAngles(0, (zone.pitchMin + zone.pitchMax) / 2);
 }
